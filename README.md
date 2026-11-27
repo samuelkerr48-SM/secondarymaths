@@ -1,12 +1,12 @@
-# VLP Maths Tools (Secondary) — version 20.0
+# VLP Maths Tools (Secondary) — version 20.10
 
 The Maths Repository, Quadrant Check and Daily Review, as a web page. This folder holds the app only: no VLP lessons,
 questions, programs or slides. Each school keeps those in its own Teaching and Learning folder, and each teacher adds them to the tools once:
 
     Teaching and Learning › Whole School › VLP Resources
         VLP Maths data - Secondary.zip
-        Lesson slides     › VLP Maths Slides - Foundation.zip, VLP Maths Slides - Level 1.zip … Level 6.zip
-        Retrieval slides  › VLP Maths Retrieval Slides - Foundation.zip, … Level 7.zip
+        Lesson slides     › VLP Maths Slides - Level 7.zip … Level 10.zip
+        Retrieval slides  › VLP Maths Retrieval Slides - Level 7.zip … Level 10.zip
 
 ## Put it on GitHub Pages (once)
 
