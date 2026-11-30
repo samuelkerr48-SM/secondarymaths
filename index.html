@@ -144,8 +144,10 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
 <style>
 .tab{display:inline-flex;align-items:center;gap:6px;padding:10px 12px 11px;font-size:.9rem}
 .tabs{gap:3px}
-@media (max-width:1400px){.tab{padding:10px 9px 11px;font-size:.84rem}.acts .hbtn{padding:5px 9px}}
-@media (max-width:1220px){.tab{font-size:.8rem;padding:9px 7px 10px}.tab .tic,.tab .tic svg{width:15px;height:15px}}
+.tabs{flex:1 1 auto;display:flex;min-width:0}
+.tabs .tab{flex:1 1 0;justify-content:center;max-width:250px;white-space:nowrap}
+@media (max-width:1400px){.tab{padding:10px 9px 11px;font-size:.86rem}.acts .hbtn{padding:5px 10px}}
+@media (max-width:980px){.tab{font-size:.8rem;padding:9px 6px 10px}.tab .tic,.tab .tic svg{width:15px;height:15px}}
 .tab .tic{display:inline-flex;width:18px;height:18px;flex:none}.tab .tic svg{width:18px;height:18px}
 .presets .preset .sw i{width:13px}
 .lkgrid{display:grid;grid-template-columns:max-content 1fr;gap:8px 12px;align-items:center;margin-top:12px;font-size:.88rem}
@@ -158,7 +160,7 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
 </style>
 <style id="brandCss" data-dyn></style>
 </head>
-<body data-vlp-version="20.12">
+<body data-vlp-version="20.13">
 <script>/* VLP Maths Tools 20.12: colours and look for all four tabs (Settings › Branding).
    A brand is { main, accent, hl, hdr, bg, tic, font, size, rad, logo, name }. Anything not set takes the standard:
    Ocean colours and Century Gothic. window.VLPTHEME.css(brand, 'outer' | 'frame' | 'flu') is the style for that page.
@@ -275,7 +277,7 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
    slides), add(files) / removeLevel(lv) / mountSettings() (Settings › VLP files). */
 (function () {
   'use strict';
-  const VERSION = '20.12';
+  const VERSION = '20.13';
   const DATA_NAME = 'VLP Maths data - Secondary.zip', BAND = 'Secondary', ALL = ['7', '8', '9', '10'];
   // a browser adds " (1)" to a second download of the same file
   const RX = /^VLP Maths Retrieval Slides - (Foundation|Level (\d+A?))(?: ?\(\d+\))?\.zip$/i, LX = /^VLP Maths Slides - (Foundation|Level \d+A?)(?: ?\(\d+\))?\.zip$/i;
@@ -920,7 +922,7 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
 </script>
 
 <header class="bar">
-  <div class="brand"><img id="brandLogo" alt="School logo" hidden><span class="sch" id="brandName" hidden></span><div class="nm">VLP Maths Tools <span class="band11">SECONDARY</span><small>Version 20.12 · 30 November 2026</small></div></div>
+  <div class="brand"><img id="brandLogo" alt="School logo" hidden><span class="sch" id="brandName" hidden></span><div class="nm">VLP Maths Tools <span class="band11">SECONDARY</span><small>Version 20.13 · 30 November 2026</small></div></div>
   <div class="tabs" role="tablist" aria-label="Tools">
     <button class="tab" role="tab" id="tab-repo" aria-controls="frame-repo" aria-selected="false" data-tool="repo"><span class="tic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 8h2.5M6.5 11h2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M15 8h2.5M15 11h2.5" style="stroke:var(--ticx,#D40032)" stroke-width="1.8" stroke-linecap="round"/></svg></span>Maths Repository</button>
     <button class="tab" role="tab" id="tab-qc" aria-controls="frame-qc" aria-selected="false" data-tool="qc"><span class="tic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" fill="currentColor" opacity=".35"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" fill="currentColor" opacity=".35"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 17l1.6 1.6 2.6-3" fill="none" style="stroke:var(--ticx,#D40032)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Quadrant Check</button>
@@ -2566,7 +2568,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   const idle = window.requestIdleCallback || (fn => setTimeout(fn, 1500));
   window.addEventListener('load', () => idle(() => { TOOLS.forEach(t => { try { source(t); } catch (_) {} }); }));
   // A newer file than the one last opened in this browser: point to What's new once.
-  if (store.get('vlp.tools.seen', '') !== '20.12'){ store.set('vlp.tools.seen', '20.12'); }
+  if (store.get('vlp.tools.seen', '') !== '20.13'){ store.set('vlp.tools.seen', '20.13'); }
   // v9: open the Repository or Quadrant Check straight away; the Daily Review waits for its slides (show() handles it)
   setTimeout(start, 0);
 })();
@@ -3045,7 +3047,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const a = Object.assign({}, DEFAULT_ALLOW, (fileBrand && fileBrand.staff) || {}, store.get('vlp.staff15', null) || {});
     return a;
   }
-  const more = () => !!store.get('vlp.more15', false);
+  const more = () => false;   // 20.14: no More options button
   function applyAll() {
     document.querySelectorAll('#frames iframe').forEach(f => { try { f.contentWindow.F15apply && f.contentWindow.F15apply(); } catch (e) {} });
     const b = $('more15'); if (b) { b.setAttribute('aria-pressed', String(more())); b.title = more() ? 'Showing every option. Click for the simple view.' : 'Simple view. Click to show every option.'; }
@@ -3072,7 +3074,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     '.set15hide #set-brand,.set15hide #set-fmt,.set15hide #set-data{display:none}';
   document.head.appendChild(css);
   if (acts) {
-    acts.insertAdjacentHTML('afterbegin', '<button class="hbtn" type="button" data-dyn id="bk15" title="Back up your work to a file, or restore it">Back up</button><button class="hbtn" type="button" data-dyn id="more15" aria-pressed="false">More options</button>');
+    acts.insertAdjacentHTML('afterbegin', '<button class="hbtn" type="button" data-dyn id="bk15" title="Back up your work to a file, or restore it">Back up</button>');
   }
 
   // ---------------- back up and restore ----------------
@@ -3160,7 +3162,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const share = sec.querySelector('#brandCopy'); const box = share ? share.closest('.box') : null; if (!box) return;
     const div = document.createElement('div'); div.setAttribute('data-dyn', ''); div.className = 'box'; div.id = 'staff15';
     const a = allow();
-    div.innerHTML = '<h3 style="margin:0">What your staff see</h3><p class="ver">Built into the school copy. Anything left off is hidden until a teacher turns on <b>More options</b> (top of the page).</p>' +
+    div.innerHTML = '<h3 style="margin:0">What your staff see</h3><p class="ver">Built into the school copy. Anything left off is hidden for teachers. Everything is on to start.</p>' +
       '<div class="staff15">' + FEATURES.map(([k, n]) => '<label><input type="checkbox" data-st15="' + k + '"' + (a[k] ? ' checked' : '') + '> ' + esc(n) + '</label>').join('') + '</div>';
     box.parentNode.insertBefore(div, box);
     div.addEventListener('change', e => { const k = e.target.dataset.st15; if (!k) return; const s = Object.assign({}, allow()); s[k] = e.target.checked; store.set('vlp.staff15', s); applyAll(); });
