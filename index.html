@@ -141,9 +141,99 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
   .sl12 .r .s { flex: 1; color: var(--muted); }
   .sl12 .r .s.on { color: #16656A; font-weight: 700; }
 </style>
+<style>
+.tab{display:inline-flex;align-items:center;gap:6px;padding:10px 12px 11px;font-size:.9rem}
+.tabs{gap:3px}
+@media (max-width:1400px){.tab{padding:10px 9px 11px;font-size:.84rem}.acts .hbtn{padding:5px 9px}}
+@media (max-width:1220px){.tab{font-size:.8rem;padding:9px 7px 10px}.tab .tic,.tab .tic svg{width:15px;height:15px}}
+.tab .tic{display:inline-flex;width:18px;height:18px;flex:none}.tab .tic svg{width:18px;height:18px}
+.presets .preset .sw i{width:13px}
+.lkgrid{display:grid;grid-template-columns:max-content 1fr;gap:8px 12px;align-items:center;margin-top:12px;font-size:.88rem}
+.lkgrid .lkl{font-weight:700}
+.lkg{display:flex;flex-wrap:wrap;gap:6px}
+.lkb{font:inherit;font-size:.84rem;font-weight:700;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+.lkb[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+#demo .dhl{display:inline-block;color:#1B1838;padding:1px 10px;font-size:.8rem;font-weight:700;margin-left:8px}
+#demo .dbtn{display:inline-block;color:#fff;padding:3px 12px;font-size:.8rem;font-weight:700;margin-left:6px}
+</style>
 <style id="brandCss" data-dyn></style>
 </head>
-<body data-vlp-version="20.11">
+<body data-vlp-version="20.12">
+<script>/* VLP Maths Tools 20.12: colours and look for all four tabs (Settings › Branding).
+   A brand is { main, accent, hl, hdr, bg, tic, font, size, rad, logo, name }. Anything not set takes the standard:
+   Ocean colours and Century Gothic. window.VLPTHEME.css(brand, 'outer' | 'frame' | 'flu') is the style for that page.
+   The tools only: slides, sheets and Daily Review decks stay as they are made. */
+(function () {
+  'use strict';
+  const STD = { main: '#0B3C6E', accent: '#C2410C', hl: '#CFE6F5', hdr: 'solid', bg: 'grey', tic: 'acc', font: 'cg', size: '1', rad: 'round' };
+  const PRESETS = [['Ocean (standard)', '#0B3C6E', '#C2410C', '#CFE6F5'], ['Navy and crimson', '#1F1646', '#C8002F', '#B8E9EB'], ['Forest', '#1F4E3D', '#B3261E', '#D7EBC9'],
+    ['Maroon', '#6B1F2E', '#1F5F8B', '#F3DCC8'], ['Teal', '#0F5257', '#B42318', '#BFE7E4'], ['Purple', '#4A1D6E', '#B8336A', '#E6D9F2'],
+    ['Charcoal', '#2D3138', '#0B6E99', '#E4E7EB'], ['Royal blue', '#1D3A8A', '#B91C1C', '#DCE6FA'], ['Sunset', '#5B1A3A', '#D9541E', '#FBE2C8'],
+    ['Bush', '#3D4A1F', '#A8531E', '#E8E3C4'], ['Harbour', '#123B4A', '#B45309', '#D3ECEF'], ['Berry', '#4B1238', '#2F7D5B', '#F6D9E6']];
+  const FONTS = { cg: ['Century Gothic', '"Century Gothic", CenturyGothic, "URW Gothic", "URW Gothic L", AppleGothic, Futura, "Avenir Next", sans-serif'],
+    calibri: ['Calibri', 'Calibri, Carlito, "Segoe UI", Arial, sans-serif'], arial: ['Arial', 'Arial, "Liberation Sans", Helvetica, sans-serif'],
+    ah: ['Atkinson Hyperlegible', '"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif'] };
+  const OPTS = {
+    hdr: [['solid', 'Main colour'], ['light', 'Light']],
+    bg: [['grey', 'Soft grey'], ['white', 'White'], ['tint', 'Tinted with highlight']],
+    tic: [['acc', 'Accent detail'], ['own', 'A colour for each tab']],
+    font: Object.entries(FONTS).map(([k, v]) => [k, v[0]]),
+    size: [['1', 'Normal size'], ['1.08', 'Larger']],
+    rad: [['round', 'Rounded'], ['square', 'Square']]
+  };
+  // each tab's own colour (dark: on a light background; light: on the main colour)
+  const TABC = { repo: ['#2F6FDE', '#8DB8FF'], qc: ['#14866D', '#6FE0C3'], dr: ['#C2410C', '#FFB58A'], flu: ['#8B2FC9', '#D9A6FF'] };
+  const okHex = h => /^#[0-9a-f]{6}$/i.test(h || '');
+  const rgb = h => h.slice(1).match(/../g).map(x => parseInt(x, 16));
+  const hex = a => '#' + a.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('').toUpperCase();
+  const mix = (a, b, t) => { const x = rgb(a), y = rgb(b); return hex(x.map((v, i) => v + (y[i] - v) * t)); };
+  const lum = h => { const c = rgb(h).map(x => x / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  function full(b) {
+    const o = Object.assign({}, STD);
+    if (b) Object.keys(STD).forEach(k => { if (b[k] != null && b[k] !== '') o[k] = b[k]; });
+    ['main', 'accent', 'hl'].forEach(k => { if (!okHex(o[k])) o[k] = STD[k]; o[k] = o[k].toUpperCase(); });
+    Object.keys(OPTS).forEach(k => { if (!OPTS[k].some(x => x[0] === String(o[k]))) o[k] = STD[k]; });
+    return o;
+  }
+  function check(o) {
+    if (contrast(o.main, '#FFFFFF') < 4.5) return 'The main colour is too light for white writing on it. Choose a darker one.';
+    if (contrast(o.accent, '#FFFFFF') < 3) return 'The accent colour is too light to read on white. Choose a darker one.';
+    if (contrast(o.hl, '#1B1838') < 7) return 'The highlight colour is too dark for dark writing on it. Choose a lighter one.';
+    return '';
+  }
+  const SQ = 'button,input,select,textarea,dialog,details,summary,.btn,.chip,.card,.box,.panel,.preset,.hbtn,.tab,[class*="card"],[class*="chip"],[class*="btn"],[class*="pill"],[class*="tile"]{border-radius:3px!important}';
+  function css(b, where) {
+    const o = full(b), stack = FONTS[o.font][1];
+    const bgc = o.bg === 'white' ? '#FFFFFF' : o.bg === 'tint' ? mix(o.hl, '#FFFFFF', 0.62) : null;
+    const v = `--navy:${o.main};--crimson:${o.accent};--focus:${o.accent};--mint:${o.hl};--teal-fill:${o.hl};--mint-l:${mix(o.hl, '#FFFFFF', 0.55)}${bgc ? ';--bg:' + bgc : ''}`;
+    let s = where === 'outer' ? `:root{${v}}` : `@media (prefers-color-scheme:light){html:root{${v}}} html:root[data-theme="light"]{${v}}`;
+    s += `html:root{--f-body:${stack};--f-display:${stack}}`;
+    if (where !== 'frame') s += `html,body{font-family:${stack}}`;
+    if (o.size !== '1' && where !== 'outer') s += `html{zoom:${o.size}}`;
+    if (o.rad === 'square') s += SQ;
+    if (where === 'outer') {
+      const light = o.hdr === 'light';
+      Object.entries(TABC).forEach(([t, c]) => {
+        const off = o.tic === 'own' ? (light ? c[0] : c[1]) : (light ? o.accent : mix(o.accent, '#FFFFFF', 0.45));
+        const on = o.tic === 'own' ? c[0] : o.accent;
+        s += `#tab-${t}{--ticx:${off}}#tab-${t}[aria-selected="true"]{--ticx:${on}}`;
+      });
+      if (light) s += `.bar{background:#FFFFFF!important;color:${o.main}!important;border-bottom:3px solid ${o.main}}.bar .brand,.bar .nm,.bar .brand small{color:${o.main}}.bar .tab{background:${mix(o.main, '#FFFFFF', 0.9)};color:${o.main}}.bar .tab:hover{background:${mix(o.main, '#FFFFFF', 0.8)}}.bar .tab[aria-selected="true"]{background:var(--bg);color:${o.main}}.bar .hbtn{color:${o.main};border-color:${mix(o.main, '#FFFFFF', 0.55)}}.bar .hbtn:hover{background:${mix(o.main, '#FFFFFF', 0.9)}}`;
+      if (o.size !== '1') s += `.bar{font-size:${o.size}em}`;
+    }
+    return s;
+  }
+  // the tab icons (currentColor, with the detail in --ticx)
+  const ICON = {
+    repo: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 8h2.5M6.5 11h2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M15 8h2.5M15 11h2.5" style="stroke:var(--ticx,#D40032)" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    qc: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" fill="currentColor" opacity=".35"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" fill="currentColor" opacity=".35"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 17l1.6 1.6 2.6-3" fill="none" style="stroke:var(--ticx,#D40032)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    dr: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M15 15a3 3 0 1 1-1-2.2" fill="none" style="stroke:var(--ticx,#D40032)" stroke-width="1.8" stroke-linecap="round"/><path d="M14.6 11.6l.4 1.6-1.6.3" fill="none" style="stroke:var(--ticx,#D40032)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    flu: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="13.5" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 3h4M12 3v3.5M18 7l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12.8 9.3l-2.6 4.6h2.6l-.9 3.9 3-5.2h-2.6z" style="fill:var(--ticx,#D40032)"/></svg>'
+  };
+  window.VLPTHEME = { STD, PRESETS, FONTS, OPTS, full, check, css, mix, contrast, okHex, ICON };
+})();
+</script>
 <div id="vrBoot" class="vr-boot" role="dialog" aria-modal="true" aria-labelledby="vrTitle" data-dyn><div class="vr-card" id="vrCard"><p class="vr-wait">Opening the VLP Maths Tools…</p></div></div>
 <style>
 .vr-boot{position:fixed;inset:0;z-index:2147482000;background:#F3F4F8;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:clamp(16px,6vh,72px) 16px;font:16px/1.5 Calibri,'Segoe UI',Arial,sans-serif;color:#1B1838}
@@ -185,11 +275,23 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
    slides), add(files) / removeLevel(lv) / mountSettings() (Settings › VLP files). */
 (function () {
   'use strict';
-  const VERSION = '20.11';
+  const VERSION = '20.12';
   const DATA_NAME = 'VLP Maths data - Secondary.zip', BAND = 'Secondary', ALL = ['7', '8', '9', '10'];
   // a browser adds " (1)" to a second download of the same file
   const RX = /^VLP Maths Retrieval Slides - (Foundation|Level (\d+A?))(?: ?\(\d+\))?\.zip$/i, LX = /^VLP Maths Slides - (Foundation|Level \d+A?)(?: ?\(\d+\))?\.zip$/i;
   const DX = /^VLP Maths data - Secondary(?: ?\(\d+\))?\.zip$/i;
+  // 20.12: the number fact fluency resources (the fourth tab)
+  const FLU_NAME = 'VLP Number Fact Fluency - resources.zip', FX = /^VLP Number Fact Fluency - resources(?: ?\(\d+\))?\.zip$/i;
+  let FLU = null, FLUHAS = false;
+  async function readFlu(blob) {
+    if (!window.JSZip) throw new Error('The zip reader didn\'t load. Reload the page.');
+    let z; try { z = await JSZip.loadAsync(blob); } catch (e) { throw new Error(FLU_NAME + ' couldn\'t be opened. Get a fresh copy.'); }
+    const ab = z.file('about.json'), ix = z.file('index.json'), th = z.file('thumbs.json');
+    if (!ab || !ix || !th) throw new Error(FLU_NAME + ' doesn\'t look right. Get a fresh copy from VLP Resources › Number fact fluency.');
+    const about = JSON.parse(await ab.async('string'));
+    if (!about || about.kind !== 'vlp-fluency-resources') throw new Error('That isn\'t the number fact fluency resources file.');
+    return { z, about, index: await ix.async('string'), thumbs: await th.async('string') };
+  }
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const lvName = l => l === 'F' ? 'Foundation' : 'Level ' + l;
@@ -225,6 +327,7 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
     const keys = await kv('keys').catch(() => []);
     Object.keys(RET).forEach(k => delete RET[k]);
     for (const k of keys) { const l = lvFrom(k); if (l) RET[l] = await kv('get', k); }
+    FLUHAS = keys.includes(FLU_NAME);
     if (!keys.includes(DATA_NAME)) { DATA = null; return false; }
     if (!DATA) DATA = await readData(await kv('get', DATA_NAME));
     return true;
@@ -236,6 +339,8 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
     for (const f of fs) {
       if (DX.test(f.name)) {
         try { const d = await readData(f); await kv('put', DATA_NAME, f); DATA = d; out.data = true; } catch (e) { out.err = e.message; }
+      } else if (FX.test(f.name)) {
+        try { const d = await readFlu(f); await kv('put', FLU_NAME, f); FLU = d; FLUHAS = true; out.flu = true; } catch (e) { out.err = e.message; }
       } else if (RX.test(f.name)) {
         const l = lvFrom(f.name); await kv('put', retKey(l), f); RET[l] = f; out.ret.push(l);
       } else if (window.VLPSCHOOLX && VLPSCHOOLX.NX.test(f.name)) {
@@ -246,6 +351,8 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
     }
     try { window.VLPSYNC && VLPSYNC.touch && VLPSYNC.touch('files'); } catch (e) {}
     try { window.VLPFOLDER && VLPFOLDER.markSeen(fs); } catch (e) {}   // 20.6: the folder check skips these
+    if (out.flu) { try { window.VLPTOOLS && VLPTOOLS.reloadTab && VLPTOOLS.reloadTab('flu'); } catch (e) {} }
+    try { if ($('vfBox')) drawSettings(); } catch (e) {}
     return out;
   }
   async function removeLevel(lv) {
@@ -260,6 +367,7 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
     if (r.ret.length) bits.push('retrieval slides for ' + r.ret.sort(byLv).map(lvName).join(', '));
     if (r.lessons.length) bits.push(r.lessons.length === 1 ? 'one lesson slides file' : r.lessons.length + ' lesson slides files');
     if (r.school) bits.push('the school edits');
+    if (r.flu) bits.push('the number fact fluency resources');
     return ((bits.length ? 'Added ' + bits.join('; ') + '.' : '') + (r.err ? ' ' + r.err : '') + (r.bad.length ? ' Not used: ' + r.bad.join(', ') + ' (not a VLP Maths Tools file for Secondary).' : '')).trim();
   };
   const schoolInfo = () => { try { return window.VLPSCHOOLX && VLPSCHOOLX.info(); } catch (e) { return null; } };
@@ -281,10 +389,11 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
         <tr><td>${esc(DATA_NAME)} <span class="vr-muted">(needed)</span></td><td>${DATA ? '<span class="vr-chip ok">✓ Added</span>' + (DATA.made ? '<span class="vr-muted">made ' + esc(DATA.made) + '</span>' : '') : '<span class="vr-chip no">Not added</span>'}</td></tr>
         <tr><td>Retrieval slides (Daily Review)</td><td>${chips(Object.keys(RET).sort(byLv))}</td></tr>
         <tr><td>Lesson slides (planner downloads)</td><td>${chips(lessonLevels())}</td></tr>
+        ${BAND === 'Primary' ? `<tr><td>Number fact fluency › ${esc(FLU_NAME)}</td><td>${FLUHAS ? '<span class="vr-chip ok">✓ Added</span>' : '<span class="vr-chip no">Not added</span>'}</td></tr>` : ''}
         <tr><td>VLP Maths edits - School.json <span class="vr-muted">(if your school has one)</span></td><td>${schoolChip()}</td></tr>
       </tbody></table>
       <div class="vr-row"><button type="button" class="vr-btn pri" data-vr="open"${DATA ? '' : ' disabled'}>Open the tools</button></div>
-      <p class="vr-muted">Only the data file is needed to start. Add slides for the levels you teach, now or later in <b>Settings › VLP files</b>.</p>
+      <p class="vr-muted">Only the data file is needed to start. Add slides for the levels you teach${BAND === 'Primary' ? ', and the number fact fluency resources for the fourth tab,' : ''} now or later in <b>Settings › VLP files</b>.</p>
       <p class="vr-muted">Used the VLP Maths Tools HTML file before? Your year overviews and Quadrant Check results stay with that file. In it choose <b>Back up</b>, then here <b>Back up › Restore</b>, once.</p></div>`;
     const dz = $('vrDrop');
     dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
@@ -349,6 +458,7 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
       ${ALL.map(l => { const a = ls.includes(l), b = rs.includes(l); return `<tr><td><b>${lvName(l)}</b></td><td class="${a ? 'vf-ok' : 'vf-no'}">${a ? '✓' : 'Not added'}</td><td class="${b ? 'vf-ok' : 'vf-no'}">${b ? '✓' : 'Not added'}</td><td>${a || b ? `<button type="button" class="btn ghost" data-vfrm="${l}" style="padding:4px 10px" aria-label="Remove ${lvName(l)}'s slides">Remove</button>` : ''}</td></tr>`; }).join('')}
       </tbody></table>
       <div class="vf-data"><span><b>VLP Maths data</b>${DATA && DATA.made ? ' · made ' + esc(DATA.made) : ''}</span><span class="ver">To replace it, add the newer file.</span></div>
+      ${BAND !== 'Primary' ? '' : `<div class="vf-data"><span><b>Number fact fluency resources</b> ${FLUHAS ? '· added' + (FLU && FLU.about && FLU.about.made ? ' · made ' + esc(FLU.about.made) : '') : '<span class="ver">· not added (VLP Resources › Number fact fluency)</span>'}</span><span class="ver">For the Number fact fluency tab.</span></div>`}
       <div class="vf-data" style="border-color:#CFC7EE;background:#F7F5FD"><span><b>School edits</b> ${(() => { const i = schoolInfo(); return i ? '· saved ' + esc(i.day) + (i.by ? ' by ' + esc(i.by) : '') + ' · ' + i.n + (i.n === 1 ? ' change' : ' changes') : '<span class="ver">· none yet</span>'; })()}</span><label class="btn" style="position:relative;display:inline-flex;align-items:center;border-color:#5B4BA8;color:#5B4BA8">Refresh school edits…<input type="file" id="vfSchool" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>
       ${window.VLPFOLDER ? VLPFOLDER.row() : ''}
       <p class="ver">${esc(used)}</p>`;
@@ -358,7 +468,13 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
     version: VERSION,
     ok: () => OK,
     onReady(f) { if (OK) f(); else waiters.push(f); },
-    fill(html) { if (!DATA) return html; return html.replace(/@@VLPDATA:([\w.-]+)@@/g, (m, k) => (k in DATA.frames ? DATA.frames[k] : m)); },
+    fill(html) {
+      if (html.indexOf('@@VLPFLU:') >= 0) html = html.replace(/@@VLPFLU:(\w+)@@/g, (m, k) => k === 'index' ? (FLU ? FLU.index.replace(/<\//g, '<\\/') : '[]') : k === 'thumbs' ? (FLU ? FLU.thumbs.replace(/<\//g, '<\\/') : '{}') : k === 'missing' ? (FLU ? 'false' : 'true') : m);
+      if (!DATA) return html; return html.replace(/@@VLPDATA:([\w.-]+)@@/g, (m, k) => (k in DATA.frames ? DATA.frames[k] : m));
+    },
+    fluOk: () => !!FLU,
+    async fluLoad() { if (FLU || !FLUHAS) return !!FLU; try { FLU = await readFlu(await kv('get', FLU_NAME)); } catch (e) { console.error(e); } return !!FLU; },
+    async fluPack(key) { if (!FLU) await VLPRES.fluLoad(); const f = FLU && FLU.z.file('packs/' + key + '.zip'); if (!f) throw new Error('The number fact fluency resources file has no ' + key + ' (get a fresh copy).'); return await f.async('uint8array'); },
     has: lv => !!RET[lv],
     levels: () => Object.keys(RET).sort(byLv),
     async bytes(lv) { const f = RET[lv]; if (!f) throw new Error(lvName(lv) + '\'s retrieval slides aren\'t added yet (Settings › VLP files).'); return await f.arrayBuffer(); /* the tab makes its own view of it */ },
@@ -457,7 +573,7 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
       else if (r.t === 'l') { const x = dlg._L.find(y => y.id === r.k); if (x) lessons.push(Object.assign({}, x, { school: true })); }
       else { const u = dlg._U.find(y => y.id === r.k); if (u) myunits.push(u); }
     });
-    const d = { kind: 'vlp-maths-school-edits', v: 1, band: 'Secondary', saved: new Date().toISOString(), by, edits, lessons, myunits, inclusion: incl ? dlg._I : null };
+    const d = { kind: 'vlp-maths-school-edits', v: 1, band: 'Secondary', saved: new Date().toISOString(), by, edits, lessons, myunits, inclusion: incl ? dlg._I : null, brand: (window.VLPSCHOOLFILE && VLPSCHOOLFILE.brand) || null };
     const blob = new Blob([JSON.stringify(d)], { type: 'application/json' });
     const F = window.VLPFOLDER; let where = null;
     if (F) { try { if (await F.connected()) where = await F.saveRes(blob, NAME); } catch (e) { console.error(e); } }
@@ -468,6 +584,17 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = NAME; document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 60000);
     box('<h2 id="vseH">School edits saved</h2><p><b>' + esc(NAME) + '</b>: ' + pick.length + (pick.length === 1 ? ' change' : ' changes') + (incl ? ' and the adjustments list' : '') + '.</p><p>Make sure it is in <b>Teaching and Learning › Whole School › VLP Resources</b> (replacing the old copy), then tell your team to choose <b>Refresh school edits</b> in Settings › VLP files.</p><p class="mu">Your own browser uses these changes already; you don\'t need to add the file yourself.</p><div class="row"><button type="button" class="b go" data-x="close">Done</button></div>');
+  }
+  // 20.12: the school's colours, logo and name (Settings › Branding › Save for the whole school), kept with the school edits
+  async function saveBrand(b) {
+    const prev = window.VLPSCHOOLFILE || null;
+    const d = Object.assign({ kind: 'vlp-maths-school-edits', v: 1, band: 'Secondary', edits: {}, lessons: [], myunits: [], inclusion: null }, prev || {}, { saved: new Date().toISOString(), by: (prev && prev.by) || J('vlp.school.by', '') || '', brand: b });
+    try { localStorage.setItem(SKEY, JSON.stringify(d)); } catch (e) {} window.VLPSCHOOLFILE = d;
+    const blob = new Blob([JSON.stringify(d)], { type: 'application/json' });
+    const F = window.VLPFOLDER; let where = null;
+    if (F) { try { if (await F.connected()) where = await F.saveRes(blob, NAME); } catch (e) { console.error(e); } }
+    if (!where) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = NAME; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 60000); }
+    return where;
   }
   // ---- a teacher: add the file ----
   async function readFile(f) {
@@ -537,9 +664,9 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
   });
   document.addEventListener('change', e => { if (e.target && e.target.id === 'vseAll') dlg.querySelectorAll('tbody input[data-i]').forEach(c => { c.checked = e.target.checked; }); });
   window.VLPSCHOOLX = {
-    NX, NAME, saveSchool, take,
+    NX, NAME, saveSchool, take, saveBrand,
     info() { const d = window.VLPSCHOOLFILE; if (!d) return null; return { saved: d.saved, day: day(d.saved), by: d.by || '', n: Object.keys(d.edits || {}).length + (d.lessons || []).length + (d.myunits || []).length }; },
-    layerEdits, layerUnits, layerIncl
+    layerEdits, layerUnits, layerIncl, lessonTitle, unitTitle
   };
 })();
 </script>
@@ -561,6 +688,7 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const SP = () => window.VLPSP || null;
   const DX = /^VLP Maths data - Secondary(?: ?\(\d+\))?\.zip$/i, RX = /^VLP Maths Retrieval Slides - (Foundation|Level (\d+A?))(?: ?\(\d+\))?\.zip$/i, NX = /^VLP Maths edits.*\.json$/i;
+  const FX = /^VLP Number Fact Fluency - resources(?: ?\(\d+\))?\.zip$/i;   // 20.12
   const sig = f => f.size + ':' + f.lastModified;
   const toast = h => { try { SP().toast(h); } catch (e) {} };
   function markSeen(files) { const s = J(SEEN, {}); Array.from(files || []).forEach(f => { if (f && f.name) s[f.name] = sig(f); }); setJ(SEEN, s); }
@@ -594,7 +722,7 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
     const seen = J(SEEN, {}), files = [];
     const look = async d => {
       for await (const [n, e] of d.entries()) {
-        if (e.kind !== 'file' || !(DX.test(n) || RX.test(n) || NX.test(n))) continue;
+        if (e.kind !== 'file' || !(DX.test(n) || RX.test(n) || NX.test(n) || FX.test(n))) continue;
         const f = await e.getFile(); if (seen[n] === sig(f)) continue;
         if (NX.test(n)) {   // a school edits file the browser already has
           try { const d2 = JSON.parse(await f.text()); if (window.VLPSCHOOLFILE && d2 && d2.saved && d2.saved === VLPSCHOOLFILE.saved) { markSeen([f]); continue; } } catch (x) { continue; }
@@ -604,6 +732,7 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
     };
     await look(rd.d);
     try { await look(await rd.d.getDirectoryHandle('Retrieval slides')); } catch (e) {}
+    try { await look(await rd.d.getDirectoryHandle('Number fact fluency')); } catch (e) {}
     if (!files.length) return { same: true, path: rd.path };
     const made = window.VLPRES && VLPRES.made ? VLPRES.made() : '';
     const res = await VLPRES.add(files);
@@ -791,11 +920,11 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
 </script>
 
 <header class="bar">
-  <div class="brand"><img id="brandLogo" alt="School logo" hidden><span class="sch" id="brandName" hidden></span><div class="nm">VLP Maths Tools <span class="band11">SECONDARY</span><small>Version 20.11 · 26 November 2026</small></div></div>
+  <div class="brand"><img id="brandLogo" alt="School logo" hidden><span class="sch" id="brandName" hidden></span><div class="nm">VLP Maths Tools <span class="band11">SECONDARY</span><small>Version 20.12 · 30 November 2026</small></div></div>
   <div class="tabs" role="tablist" aria-label="Tools">
-    <button class="tab" role="tab" id="tab-repo" aria-controls="frame-repo" aria-selected="false" data-tool="repo">Maths Repository</button>
-    <button class="tab" role="tab" id="tab-qc" aria-controls="frame-qc" aria-selected="false" data-tool="qc">Quadrant Check</button>
-    <button class="tab" role="tab" id="tab-dr" aria-controls="frame-dr" aria-selected="false" data-tool="dr">Daily Review</button>
+    <button class="tab" role="tab" id="tab-repo" aria-controls="frame-repo" aria-selected="false" data-tool="repo"><span class="tic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 8h2.5M6.5 11h2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M15 8h2.5M15 11h2.5" style="stroke:var(--ticx,#D40032)" stroke-width="1.8" stroke-linecap="round"/></svg></span>Maths Repository</button>
+    <button class="tab" role="tab" id="tab-qc" aria-controls="frame-qc" aria-selected="false" data-tool="qc"><span class="tic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" fill="currentColor" opacity=".35"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" fill="currentColor" opacity=".35"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 17l1.6 1.6 2.6-3" fill="none" style="stroke:var(--ticx,#D40032)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Quadrant Check</button>
+    <button class="tab" role="tab" id="tab-dr" aria-controls="frame-dr" aria-selected="false" data-tool="dr"><span class="tic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M15 15a3 3 0 1 1-1-2.2" fill="none" style="stroke:var(--ticx,#D40032)" stroke-width="1.8" stroke-linecap="round"/><path d="M14.6 11.6l.4 1.6-1.6.3" fill="none" style="stroke:var(--ticx,#D40032)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Daily Review</button>
   </div>
   <div class="acts">
     <button class="hbtn warn" type="button" id="bkBtn" hidden aria-label="Back up your year overview" title="Your year overview is kept in this browser only. Save a copy to a file so it isn't lost.">⚠<span class="lbl"> Back up</span></button>
@@ -830,17 +959,26 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
   </div>
   <div class="msg" id="yoMsg" role="status" aria-live="polite"></div>
 </div></details>
-  <details class="setsec" id="set-brand" data-set="brand"><summary><span class="st">Branding</span><span class="sd">Your school's name, logo and colours</span></summary><div class="sb2" id="brandDlg">
-  <p>Your school's name, logo and colours on these tools, and in the page header of the Maths Repository's Word planners and the Quadrant Check's Word sheets. Daily Review slides stay as they are.</p>
+  <details class="setsec" id="set-brand" data-set="brand"><summary><span class="st">Branding</span><span class="sd">Your school's name, logo, colours and look</span></summary><div class="sb2" id="brandDlg">
+  <p>Your school's name, logo, colours and look on all three tabs, and the name, logo and colours in the page header of the Maths Repository's Word planners and the Quadrant Check's Word sheets. Daily Review slides stay as they are.</p>
   <div class="box">
     <h3 style="margin:0">Colours</h3>
     <div class="presets" id="presets" role="group" aria-label="Colour sets"></div>
     <div class="custom">
-      <label>Main <input type="color" id="cMain" value="#1F1646"></label>
-      <label>Accent <input type="color" id="cAcc" value="#C8002F"></label>
-      <span class="ver">Your own colours: the main colour needs to be dark enough for white writing.</span>
+      <label>Main <input type="color" id="cMain" value="#0B3C6E"></label>
+      <label>Accent <input type="color" id="cAcc" value="#C2410C"></label>
+      <label>Highlight <input type="color" id="cHl" value="#CFE6F5"></label>
+      <span class="ver">Your own colours: the main colour dark enough for white writing, the highlight light enough for dark writing.</span>
     </div>
-    <div class="demo" id="demo">VLP Maths Tools <span id="demoAcc">Accent</span></div>
+    <div class="lkgrid">
+      <span class="lkl">Header</span><div class="lkg" id="lk-hdr" role="group" aria-label="Header"></div>
+      <span class="lkl">Page background</span><div class="lkg" id="lk-bg" role="group" aria-label="Page background"></div>
+      <span class="lkl">Tab icons</span><div class="lkg" id="lk-tic" role="group" aria-label="Tab icons"></div>
+      <span class="lkl">Writing</span><div class="lkg" id="lk-font" role="group" aria-label="Writing"></div>
+      <span class="lkl">Size</span><div class="lkg" id="lk-size" role="group" aria-label="Size"></div>
+      <span class="lkl">Corners</span><div class="lkg" id="lk-rad" role="group" aria-label="Corners"></div>
+    </div>
+    <div class="demo" id="demo">VLP Maths Tools <span id="demoAcc">Accent</span><span id="demoHl" class="dhl">Secure</span><span id="demoBtn" class="dbtn">Print</span></div>
   </div>
   <div class="box">
     <h3 style="margin:0">Logo</h3>
@@ -860,12 +998,12 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
   <div class="msg" id="brandMsg" role="status" aria-live="polite"></div>
   <div class="row">
     <button class="btn" type="button" id="brandSave">Use these in this browser</button>
-    <button class="btn ghost" type="button" id="brandStd">Back to the standard colours</button>
+    <button class="btn ghost" type="button" id="brandStd">Back to the standard look</button>
   </div>
   <div class="box">
-    <h3 style="margin:0">Share it with your staff</h3>
-    <p><b>Save a copy for your school</b> downloads a copy of this file with your school name, colours, logo, format and data settings built in. Share that copy with your teachers, and it opens with them on every computer.</p>
-    <div class="row"><button class="btn ghost" type="button" id="brandCopy">Save a copy for your school</button></div>
+    <h3 style="margin:0">Give it to every teacher</h3>
+    <p><b>Save for the whole school</b> puts these colours, the look, the logo and the name in the school edits file (Whole School › VLP Resources), so every teacher gets them with the school edits. A teacher can still choose their own in their browser.</p>
+    <div class="row"><button class="btn ghost" type="button" id="brandCopy">Save for the whole school</button></div>
   </div>
 </div></details>
   <details class="setsec" id="set-fmt" data-set="fmt"><summary><span class="st">Format</span><span class="sd" id="fmtNow">Blocked</span></summary><div class="sb2">
@@ -2108,13 +2246,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     say('Opening the print window for ' + ctxName(sel) + '…', 'ok');
   });
   // ---- School branding: colours and logo, in this browser or built into a saved copy of the file ----
-  const STD = { main: '#1F1646', accent: '#C8002F' };
-  const PRESETS = [['Standard', '#1F1646', '#C8002F'], ['Forest', '#1F4E3D', '#B3261E'], ['Ocean', '#0B3C6E', '#C2410C'], ['Maroon', '#6B1F2E', '#1F5F8B'],
-                   ['Teal', '#0F5257', '#B42318'], ['Purple', '#4A1D6E', '#B8336A'], ['Charcoal', '#2D3138', '#0B6E99'], ['Royal blue', '#1D3A8A', '#B91C1C']];
   const lum = hex => { const c = hex.replace('#', '').match(/../g).map(x => parseInt(x, 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
   const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
   const fileBrand = (() => { try { const el = $('brandSaved'); return el ? JSON.parse(el.textContent) : null; } catch (e) { return null; } })();
-  const brand = () => store.get('vlp.brand', null) || fileBrand || null;
+  const brand = () => store.get('vlp.brand', null) || fileBrand || (window.VLPSCHOOLFILE && VLPSCHOOLFILE.brand) || null;   // 20.12: the school's, from the school edits file
   window.VLPBRAND = brand;
   window.VLPSCHOOLEDITS = () => { const o = Object.assign({}, (fileBrand && fileBrand.edits) || {}, (window.VLPSCHOOLFILE && VLPSCHOOLFILE.edits) || {}); return Object.keys(o).length ? o : null; };   // v13: lesson edits built into a school copy   // v4: the Repository puts the logo and colours in its Word planner header
   // v6: Settings (format and data), kept with the branding: this browser's choice, else the school copy's, else Blocked and off.
@@ -2158,22 +2293,23 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     setSettings({ data: v, pat: v === 'pat' }, v === 'pat' ? 'Data: PAT Maths. Upload your results in the Maths Repository, under the year levels.' : v === 'qc' ? 'Data: Quadrant Check. Mark a check in the Quadrant Check tab, under the sheet.' : 'Data: none. Results you uploaded or marked stay in this browser for next time.');
     $('dataMsg').textContent = v === 'pat' ? 'PAT Maths. Open the Maths Repository to upload your class\'s results.' : v === 'qc' ? 'Quadrant Check. Mark a check under the sheet in the Quadrant Check tab; the lights show in the Maths Repository.' : 'Off. Results stay in this browser for next time.'; $('dataMsg').className = 'msg ok';
   }));
+  // 20.12: colours and look for all four tabs (theme.js). The standard is Ocean and Century Gothic.
   const okHex = h => /^#[0-9a-f]{6}$/i.test(h || '');
-  function brandCss(b) {
-    if (!b || !okHex(b.main) || !okHex(b.accent) || (b.main.toUpperCase() === STD.main && b.accent.toUpperCase() === STD.accent)) return '';
-    const v = `--navy:${b.main};--crimson:${b.accent};--focus:${b.accent}`;
-    return `@media (prefers-color-scheme:light){html:root{${v}}} html:root[data-theme="light"]{${v}}`;
-  }
+  const TH = window.VLPTHEME;
+  const look = () => TH.full(brand());
+  function brandCss(b) { return TH.css(b, 'frame'); }
   function applyBrandTo(doc) {
     if (!doc) return;
-    const css = brandCss(brand());
+    const css = TH.css(brand(), doc.getElementById('flu20') ? 'flu' : 'frame');
     let st = doc.getElementById('vlpBrand');
-    if (!st) { if (!css) return; st = doc.createElement('style'); st.id = 'vlpBrand'; (doc.head || doc.body).appendChild(st); }
+    if (!st) { st = doc.createElement('style'); st.id = 'vlpBrand'; }
     if (st.textContent !== css) st.textContent = css;
+    const host = doc.head || doc.body; if (host && host.lastElementChild !== st) host.appendChild(st);   // last, so it wins over the tab's own styles
+    if (doc.readyState === 'loading' && !doc.__vlpB) { doc.__vlpB = 1; doc.addEventListener('DOMContentLoaded', () => applyBrandTo(doc), { once: true }); }
   }
   function applyBrand() {
     const b = brand();
-    $('brandCss').textContent = b && okHex(b.main) && okHex(b.accent) ? `:root{--navy:${b.main};--crimson:${b.accent}}` : '';
+    $('brandCss').textContent = TH.css(b, 'outer');
     const nm = $('brandName'), sn = b && typeof b.name === 'string' ? b.name.trim() : '';
     nm.textContent = sn; nm.hidden = !sn; nm.title = sn; document.body.classList.toggle('hasname', !!sn);
     const img = $('brandLogo');
@@ -2181,24 +2317,34 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     document.body.classList.toggle('haslogo', !img.hidden);
     Object.values(frames).forEach(f => { try { applyBrandTo(f.contentDocument); } catch (e) {} });
   }
-  const BD = { main: STD.main, accent: STD.accent, logo: null, name: '' };
+  const BD = Object.assign({ logo: null, name: '' }, TH.STD);
   const bmsg = (t, k) => { $('brandMsg').textContent = t; $('brandMsg').className = 'msg' + (k ? ' ' + k : ''); };
   function renderBrandDlg() {
-    $('presets').innerHTML = PRESETS.map(([n, m, a]) => `<button type="button" class="preset" data-main="${m}" data-acc="${a}" aria-pressed="${BD.main.toUpperCase() === m && BD.accent.toUpperCase() === a}"><span class="sw"><i style="background:${m}"></i><i style="background:${a}"></i></span>${n}</button>`).join('');
-    $('cMain').value = BD.main; $('cAcc').value = BD.accent;
-    $('demo').style.background = BD.main; $('demoAcc').style.color = BD.accent; $('demoAcc').textContent = 'Accent';
+    $('presets').innerHTML = TH.PRESETS.map(([n, m, a, h]) => `<button type="button" class="preset" data-main="${m}" data-acc="${a}" data-hl="${h}" aria-pressed="${BD.main === m && BD.accent === a && BD.hl === h}"><span class="sw"><i style="background:${m}"></i><i style="background:${a}"></i><i style="background:${h}"></i></span>${n}</button>`).join('');
+    $('cMain').value = BD.main; $('cAcc').value = BD.accent; $('cHl').value = BD.hl;
+    Object.keys(TH.OPTS).forEach(k => { const g = $('lk-' + k); if (g) g.innerHTML = TH.OPTS[k].map(([v, l]) => `<button type="button" class="lkb" data-lk="${k}" data-v="${v}" aria-pressed="${String(BD[k]) === v}"${k === 'font' ? ` style="font-family:${TH.FONTS[v][1].replace(/"/g, '&quot;')}"` : ''}>${l}</button>`).join(''); });
+    const d = $('demo');
+    d.style.background = BD.hdr === 'light' ? '#fff' : BD.main; d.style.color = BD.hdr === 'light' ? BD.main : '#fff'; d.style.border = BD.hdr === 'light' ? '2px solid ' + BD.main : '0';
+    d.style.fontFamily = TH.FONTS[BD.font][1]; d.style.borderRadius = BD.rad === 'square' ? '3px' : '10px';
+    $('demoAcc').style.color = BD.accent; $('demoAcc').textContent = 'Accent';
+    $('demoHl').style.background = BD.hl; $('demoHl').style.borderRadius = BD.rad === 'square' ? '3px' : '999px';
+    $('demoBtn').style.background = BD.accent; $('demoBtn').style.borderRadius = BD.rad === 'square' ? '3px' : '8px';
     if (document.activeElement !== $('schoolName')) $('schoolName').value = BD.name || '';
     const lp = $('logoPrev'); lp.innerHTML = BD.logo ? `<img src="${BD.logo}" alt="Your logo">` : 'No logo'; $('logoDel').hidden = !BD.logo;
   }
-  function checkBD() {
-    if (contrast(BD.main, '#FFFFFF') < 4.5) return 'The main colour is too light for white writing on it. Choose a darker one.';
-    if (contrast(BD.accent, '#FFFFFF') < 3) return 'The accent colour is too light to read on white. Choose a darker one.';
-    return '';
+  const checkBD = () => TH.check(BD);
+  const school = () => (window.VLPSCHOOLFILE && VLPSCHOOLFILE.brand) || null;
+  function prepBrand() {
+    const b = brand() || {}, o = TH.full(b);
+    Object.assign(BD, o, { logo: b.logo || null, name: typeof b.name === 'string' ? b.name : '' });
+    bmsg(!store.get('vlp.brand', null) && school() ? 'These are your school\'s colours (from the school edits file).' : fileBrand && !store.get('vlp.brand', null) ? 'This copy of the file has your school\'s branding built in.' : '');
+    renderBrandDlg();
   }
-  function prepBrand() { const b = brand() || {}; BD.main = okHex(b.main) ? b.main.toUpperCase() : STD.main; BD.accent = okHex(b.accent) ? b.accent.toUpperCase() : STD.accent; BD.logo = b.logo || null; BD.name = typeof b.name === 'string' ? b.name : ''; bmsg(fileBrand && !store.get('vlp.brand', null) ? 'This copy of the file has your school\'s branding built in.' : ''); renderBrandDlg(); }
-  $('presets').addEventListener('click', e => { const p = e.target.closest('.preset'); if (!p) return; BD.main = p.dataset.main; BD.accent = p.dataset.acc; bmsg(''); renderBrandDlg(); });
+  $('presets').addEventListener('click', e => { const p = e.target.closest('.preset'); if (!p) return; BD.main = p.dataset.main; BD.accent = p.dataset.acc; BD.hl = p.dataset.hl; bmsg(''); renderBrandDlg(); });
   $('cMain').addEventListener('input', e => { BD.main = e.target.value.toUpperCase(); bmsg(checkBD(), checkBD() ? 'err' : ''); renderBrandDlg(); });
   $('cAcc').addEventListener('input', e => { BD.accent = e.target.value.toUpperCase(); bmsg(checkBD(), checkBD() ? 'err' : ''); renderBrandDlg(); });
+  $('cHl').addEventListener('input', e => { BD.hl = e.target.value.toUpperCase(); bmsg(checkBD(), checkBD() ? 'err' : ''); renderBrandDlg(); });
+  $('brandDlg').addEventListener('click', e => { const b = e.target.closest('[data-lk]'); if (!b) return; BD[b.dataset.lk] = b.dataset.v; renderBrandDlg(); });
   $('schoolName').addEventListener('input', e => { BD.name = e.target.value.slice(0, 80); });
   $('logoPickBtn').addEventListener('click', () => { $('logoPick').value = ''; $('logoPick').click(); });
   $('logoDel').addEventListener('click', () => { BD.logo = null; renderBrandDlg(); });
@@ -2219,15 +2365,15 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     };
     r.readAsDataURL(f);
   });
+  const bdOut = () => { const o = { logo: BD.logo, name: (BD.name || '').trim(), at: Date.now() }; Object.keys(TH.STD).forEach(k => { o[k] = BD[k]; }); return o; };
   $('brandSave').addEventListener('click', () => {
     const bad = checkBD(); if (bad) { bmsg(bad, 'err'); return; }
-    store.set('vlp.brand', { main: BD.main, accent: BD.accent, logo: BD.logo, name: (BD.name || '').trim(), at: Date.now() }); applyBrand();
-    bmsg('Done: this name, colours and logo are used in this browser. To give them to your staff, save a branded copy below.', 'ok');
+    store.set('vlp.brand', bdOut()); applyBrand();
+    bmsg('Done: these colours, name and logo are used in this browser. To give them to every teacher, choose Save for the whole school.', 'ok');
   });
   $('brandStd').addEventListener('click', () => {
-    BD.main = STD.main; BD.accent = STD.accent; BD.logo = null; BD.name = '';
-    if (fileBrand) store.set('vlp.brand', { main: STD.main, accent: STD.accent, logo: null, name: '', at: Date.now() }); else store.del('vlp.brand');
-    applyBrand(); renderBrandDlg(); bmsg('Back to the standard colours, with no logo or school name.', 'ok');
+    store.del('vlp.brand'); prepBrand(); applyBrand();
+    bmsg(school() ? 'Back to your school\'s colours (from the school edits file).' : 'Back to the standard look: Ocean colours and Century Gothic, with no logo or school name.', 'ok');
   });
   // A copy of this whole file, cleaned of what the page builds as it runs (it is rebuilt when the copy opens).
   function copyBase() {
@@ -2255,22 +2401,15 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 60000);
     return name;
   };
-  $('brandCopy').addEventListener('click', async () => {
+  $('brandCopy').addEventListener('click', async () => {   // 20.12: into the school edits file, for every teacher
     const bad = checkBD(); if (bad) { bmsg(bad, 'err'); return; }
-    bmsg('Making the copy… this takes a few seconds for a file this size.');
-    await new Promise(r => setTimeout(r, 50));
-    try {
-      const c = copyBase();
-      const old = c.querySelector('#brandSaved'); if (old) old.remove();
-      c.querySelectorAll('#patSaved, #qcSaved').forEach(el => el.remove());   // a class's results never go into the school's copy
-      const s = document.createElement('script'); s.type = 'application/json'; s.id = 'brandSaved';
-      s.textContent = JSON.stringify({ main: BD.main, accent: BD.accent, logo: BD.logo, name: (BD.name || '').trim(), format: settings().format, data: settings().data, pat: settings().pat, where: settings().where, edits: schoolEdits(), myunits: schoolMine(), inclusion: schoolIncl(), staff: window.VLP15 ? VLP15.staffForCopy() : null }).replace(/</g, '\\u003c');
-      c.querySelector('head').appendChild(s);
-      const blob = new Blob(['<!doctype html>\n', c.outerHTML], { type: 'text/html' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'VLP Maths Tools - Secondary - school copy.html';
-      document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 60000);
-      bmsg('Saved "VLP Maths Tools - Secondary - school copy.html" to your downloads (about ' + Math.round(blob.size / 1e6) + ' MB). Zip it before you share it. Teachers\' own year overviews aren\'t in it.', 'ok');
-    } catch (e) { bmsg('The copy couldn\'t be made (' + (e && e.message || 'unknown error') + ').', 'err'); }
+    if (!window.VLPSCHOOLX || !VLPSCHOOLX.saveBrand) return;
+    const out = bdOut(); delete out.at;
+    store.set('vlp.brand', Object.assign({ at: Date.now() }, out)); applyBrand();
+    bmsg('Saving…');
+    try { const where = await VLPSCHOOLX.saveBrand(out);
+      bmsg(where ? 'Saved in ' + where.slice(0, -1).join(' › ') + ' › VLP Maths edits - School.json. Teachers with the folder connected get these colours the next time they open the tools; others choose Refresh school edits (Settings › VLP files).' : 'Saved "VLP Maths edits - School.json" to your downloads. Put it in Teaching and Learning › Whole School › VLP Resources (replacing the old copy), and teachers get these colours with Refresh school edits.', 'ok');
+    } catch (e) { bmsg('That didn\'t save (' + (e && e.message || e) + ').', 'err'); }
   });
   // ---- v12: Settings › VLP files (slides12.js keeps them) ----
   const SLV = ['7','8','9','10','10A'];
@@ -2427,7 +2566,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   const idle = window.requestIdleCallback || (fn => setTimeout(fn, 1500));
   window.addEventListener('load', () => idle(() => { TOOLS.forEach(t => { try { source(t); } catch (_) {} }); }));
   // A newer file than the one last opened in this browser: point to What's new once.
-  if (store.get('vlp.tools.seen', '') !== '20.11'){ store.set('vlp.tools.seen', '20.11'); }
+  if (store.get('vlp.tools.seen', '') !== '20.12'){ store.set('vlp.tools.seen', '20.12'); }
   // v9: open the Repository or Quadrant Check straight away; the Daily Review waits for its slides (show() handles it)
   setTimeout(start, 0);
 })();
