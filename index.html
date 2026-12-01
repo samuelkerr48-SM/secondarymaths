@@ -30,7 +30,7 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>VLP Maths Tools · Secondary</title>
+<meta name="theme-color" content="#0B3C6E"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>VLP Maths Tools · Secondary</title>
 <style>
 :root{--navy:#1F1646;--crimson:#C8002F;--mint:#B8E9EB;--paper:#FFFFFF;--bg:#F3F4F8;--ink:#1B1838;--muted:#5D5A73;--line:#D9D8E4;color-scheme:light}
 *{box-sizing:border-box}
@@ -217,7 +217,7 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
 </script>
 <style id="brandCss" data-dyn></style>
 </head>
-<body data-vlp-version="20.16">
+<body data-vlp-version="20.17">
 <script>/* VLP Maths Tools 20.12: colours and look for all four tabs (Settings › Branding).
    A brand is { main, accent, hl, hdr, bg, tic, font, size, rad, logo, name }. Anything not set takes the standard:
    Ocean colours and Century Gothic. window.VLPTHEME.css(brand, 'outer' | 'frame' | 'flu') is the style for that page.
@@ -334,10 +334,10 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
    slides), add(files) / removeLevel(lv) / mountSettings() (Settings › VLP files). */
 (function () {
   'use strict';
-  const VERSION = '20.16';
+  const VERSION = '20.17';
   const DATA_NAME = 'VLP Maths data - Secondary.zip', BAND = 'Secondary', ALL = ['7', '8', '9', '10'];
   // a browser adds " (1)" to a second download of the same file
-  const RX = /^VLP Maths Retrieval Slides - (Foundation|Level (\d+A?))(?: ?\(\d+\))?\.zip$/i, LX = /^VLP Maths Slides - (Foundation|Level \d+A?)(?: ?\(\d+\))?\.zip$/i;
+  const RX = /^VLP Maths Retrieval Slides - (Foundation|Level (\d+A?))(?: ?\(\d+\))?\.zip$/i, LX = /^VLP Maths Slides - (Foundation|Level \d+A?|Arithmetic)(?: ?\(\d+\))?\.zip$/i;
   const DX = /^VLP Maths data - Secondary(?: ?\(\d+\))?\.zip$/i;
   // 20.12: the number fact fluency resources (the fourth tab)
   const FLU_NAME = 'VLP Number Fact Fluency - resources.zip', FX = /^VLP Number Fact Fluency - resources(?: ?\(\d+\))?\.zip$/i;
@@ -355,7 +355,7 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
   }
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const lvName = l => l === 'F' ? 'Foundation' : 'Level ' + l;
+  const lvName = l => l === 'F' ? 'Foundation' : l === 'AR' ? 'The arithmetic sequences' : 'Level ' + l;
   const retKey = l => 'VLP Maths Retrieval Slides - ' + lvName(l) + '.zip';
   const byLv = (a, b) => ALL.indexOf(a) - ALL.indexOf(b);
   const lvFrom = n => { const m = RX.exec(n); return m ? (/Foundation/i.test(m[1]) ? 'F' : m[2]) : null; };
@@ -435,7 +435,7 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
   const schoolChip = () => { const i = schoolInfo(); return i ? `<span class="vr-chip ok">✓ saved ${esc(i.day)}</span><span class="vr-muted">${i.n} ${i.n === 1 ? 'change' : 'changes'}${i.by ? ' · ' + esc(i.by) : ''}</span>` : '<span class="vr-muted">Not added</span>'; };
   // ---- the first screen ----
   function chips(have) {
-    const miss = ALL.filter(l => !have.includes(l)), s = l => l === 'F' ? 'F' : l;
+    const miss = ALL.filter(l => !have.includes(l)), s = l => l === 'F' ? 'F' : l === 'AR' ? 'Arithmetic' : l;
     return (have.length ? `<span class="vr-chip ok">✓ ${have.map(s).join(', ')}</span>` : '') + (miss.length ? `<span class="vr-chip no">${have.length ? 'Missing ' + miss.map(s).join(', ') : 'None yet'}</span>` : '');
   }
   function first(msg, good) {
@@ -518,6 +518,7 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
       <table class="vf-tbl"><thead><tr><th>Level</th><th>Lesson slides</th><th>Retrieval slides</th><th></th></tr></thead><tbody>
       ${ALL.map(l => { const a = ls.includes(l), b = rs.includes(l); return `<tr><td><b>${lvName(l)}</b></td><td class="${a ? 'vf-ok' : 'vf-no'}">${a ? '✓' : 'Not added'}</td><td class="${b ? 'vf-ok' : 'vf-no'}">${b ? '✓' : 'Not added'}</td><td>${a || b ? `<button type="button" class="btn ghost" data-vfrm="${l}" style="padding:4px 10px" aria-label="Remove ${lvName(l)}'s slides">Remove</button>` : ''}</td></tr>`; }).join('')}
       </tbody></table>
+      ${BAND === 'Primary' ? `<div class="vf-data" style="border-color:#D7CCF3;background:#FBF9FF"><span><b>Arithmetic sequences slides</b> ${ls.includes('AR') ? '· added' : '<span class="ver">· not added (VLP Resources › Lesson slides › VLP Maths Slides - Arithmetic.zip)</span>'}</span>${ls.includes('AR') ? '<button type="button" class="btn ghost" data-vfrm="AR" style="padding:4px 10px">Remove</button>' : ''}</div>` : ''}
       <div class="vf-data"><span><b>VLP Maths data</b>${DATA && DATA.made ? ' · made ' + esc(DATA.made) : ''}</span><span class="ver">To replace it, add the newer file.</span></div>
       ${!FLUON() ? '' : `<div class="vf-data"><span><b>Number fact fluency resources</b> ${FLUHAS ? '· added' + (FLU && FLU.about && FLU.about.made ? ' · made ' + esc(FLU.about.made) : '') : '<span class="ver">· not added (VLP Resources › Number fact fluency)</span>'}</span><span class="ver">For the Number fact fluency tab.</span></div>`}
       <div class="vf-data" style="border-color:#CFC7EE;background:#F7F5FD"><span><b>School edits</b> ${(() => { const i = schoolInfo(); return i ? '· saved ' + esc(i.day) + (i.by ? ' by ' + esc(i.by) : '') + ' · ' + i.n + (i.n === 1 ? ' change' : ' changes') : '<span class="ver">· none yet</span>'; })()}</span><label class="btn" style="position:relative;display:inline-flex;align-items:center;border-color:#5B4BA8;color:#5B4BA8">Refresh school edits…<input type="file" id="vfSchool" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;height:1px"></label></div>
@@ -982,7 +983,7 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
 </script>
 
 <header class="bar">
-  <div class="brand"><img id="brandLogo" alt="School logo" hidden><span class="sch" id="brandName" hidden></span><div class="nm">VLP Maths Tools <span class="band11">SECONDARY</span><small>Version 20.16 · 30 November 2026</small></div></div>
+  <div class="brand"><img id="brandLogo" alt="School logo" hidden><span class="sch" id="brandName" hidden></span><div class="nm">VLP Maths Tools <span class="band11">SECONDARY</span><small>Version 20.17 · 30 November 2026</small></div></div>
   <button type="button" class="tsc" id="tscL" aria-hidden="true" tabindex="-1" title="More tools">‹</button><div class="tabs" role="tablist" aria-label="Tools">
     <button class="tab" role="tab" id="tab-repo" aria-controls="frame-repo" aria-selected="false" data-tool="repo"><span class="tic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 8h2.5M6.5 11h2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M15 8h2.5M15 11h2.5" style="stroke:var(--ticx,#D40032)" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="tl">Maths Repository</span></button>
     <button class="tab" role="tab" id="tab-qc" aria-controls="frame-qc" aria-selected="false" data-tool="qc"><span class="tic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" fill="currentColor" opacity=".35"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" fill="currentColor" opacity=".35"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 17l1.6 1.6 2.6-3" fill="none" style="stroke:var(--ticx,#D40032)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="tl">Quadrant Check</span></button>
@@ -2638,7 +2639,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   const idle = window.requestIdleCallback || (fn => setTimeout(fn, 1500));
   window.addEventListener('load', () => idle(() => { TOOLS.forEach(t => { try { source(t); } catch (_) {} }); }));
   // A newer file than the one last opened in this browser: point to What's new once.
-  if (store.get('vlp.tools.seen', '') !== '20.16'){ store.set('vlp.tools.seen', '20.16'); }
+  if (store.get('vlp.tools.seen', '') !== '20.17'){ store.set('vlp.tools.seen', '20.17'); }
   // v9: open the Repository or Quadrant Check straight away; the Daily Review waits for its slides (show() handles it)
   setTimeout(start, 0);
 })();
