@@ -215,9 +215,37 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
 </script>
+<style>.tabs .tab[hidden]{display:none!important}</style>
+<script>/* 20.22: Settings › Tabs: the Quadrant Check tab (Number fact fluency: Secondary 20.15 above) */
+(function () {
+  const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v) === true; } catch (e) { return d; } };
+  const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(!!v)); } catch (e) {} };
+  const QC = () => get('vlp.tab.qc', true), FL = () => get('vlp.flu.on', false);
+  function draw() {
+    const q = document.getElementById('tab-qc'), f = document.getElementById('tab-flu');
+    if (q) q.hidden = !QC(); if (f) f.hidden = !FL();
+    const a = document.getElementById('qcOn'), b = document.getElementById('fluOn'); if (a) a.checked = QC(); if (b) b.checked = FL();
+    const off = [!QC() && 'Quadrant Check', !FL() && 'Fluency'].filter(Boolean), n = document.getElementById('tabsNow');
+    if (n) n.textContent = off.length ? off.join(' and ') + ' off' : 'All on';
+    try { window.dispatchEvent(new Event('resize')); } catch (e) {}
+  }
+  function away(t) { try { const b = document.getElementById('tab-' + t); if (b && b.getAttribute('aria-selected') === 'true') VLPTOOLS.openTab('repo'); } catch (x) {} }
+  document.addEventListener('change', e => {
+    if (!e.target) return;
+    const m = document.getElementById('tabsMsg');
+    if (e.target.id === 'qcOn') {
+      set('vlp.tab.qc', e.target.checked); draw();
+      if (m) m.textContent = e.target.checked ? 'Turned on: the Quadrant Check is a tab again.' : 'Turned off. Quadrant Check results already saved are kept; turn it on again to see them.';
+      if (!e.target.checked) away('qc');
+    }
+    if (e.target.id === 'fluOn') setTimeout(draw, 0);
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', draw); else draw();
+})();
+</script>
 <style id="brandCss" data-dyn></style>
 </head>
-<body data-vlp-version="20.18">
+<body data-vlp-version="20.19">
 <script>/* VLP Maths Tools 20.12: colours and look for all four tabs (Settings › Branding).
    A brand is { main, accent, hl, hdr, bg, tic, font, size, rad, logo, name }. Anything not set takes the standard:
    Ocean colours and Century Gothic. window.VLPTHEME.css(brand, 'outer' | 'frame' | 'flu') is the style for that page.
@@ -335,7 +363,7 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
    slides), add(files) / removeLevel(lv) / mountSettings() (Settings › VLP files). */
 (function () {
   'use strict';
-  const VERSION = '20.18';
+  const VERSION = '20.19';
   const DATA_NAME = 'VLP Maths data - Secondary.zip', BAND = 'Secondary', ALL = ['7', '8', '9', '10'];
   // a browser adds " (1)" to a second download of the same file
   const RX = /^VLP Maths Retrieval Slides - (Foundation|Level (\d+A?))(?: ?\(\d+\))?\.zip$/i, LX = /^VLP Maths Slides - (Foundation|Level \d+A?|Arithmetic)(?: ?\(\d+\))?\.zip$/i;
@@ -344,7 +372,7 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
   const FLU_NAME = 'VLP Number Fact Fluency - resources.zip', FX = /^VLP Number Fact Fluency - resources(?: ?\(\d+\))?\.zip$/i;
   let FLU = null, FLUHAS = false;
   // 20.16 (Secondary 20.15): the fluency tab is always in Primary; in Secondary a teacher turns it on (Settings › Tabs)
-  const FLUON = () => { if (BAND === 'Primary') return true; try { return JSON.parse(localStorage.getItem('vlp.flu.on') || 'false') === true; } catch (e) { return false; } };
+  const FLUON = () => { const d = BAND === 'Primary'; try { const v = localStorage.getItem('vlp.flu.on'); return v == null ? d : JSON.parse(v) === true; } catch (e) { return d; } };   // 20.22: Primary can turn it off too (on to start)
   async function readFlu(blob) {
     if (!window.JSZip) throw new Error('The zip reader didn\'t load. Reload the page.');
     let z; try { z = await JSZip.loadAsync(blob); } catch (e) { throw new Error(FLU_NAME + ' couldn\'t be opened. Get a fresh copy.'); }
@@ -1086,7 +1114,7 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
 </script>
 
 <header class="bar">
-  <div class="brand"><img id="brandLogo" alt="School logo" hidden><span class="sch" id="brandName" hidden></span><div class="nm">VLP Maths Tools <span class="band11">SECONDARY</span><small>Version 20.18 · 1 December 2026</small></div></div>
+  <div class="brand"><img id="brandLogo" alt="School logo" hidden><span class="sch" id="brandName" hidden></span><div class="nm">VLP Maths Tools <span class="band11">SECONDARY</span><small>Version 20.19 · 1 December 2026</small></div></div>
   <button type="button" class="tsc" id="tscL" aria-hidden="true" tabindex="-1" title="More tools">‹</button><div class="tabs" role="tablist" aria-label="Tools">
     <button class="tab" role="tab" id="tab-repo" aria-controls="frame-repo" aria-selected="false" data-tool="repo"><span class="tic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 8h2.5M6.5 11h2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M15 8h2.5M15 11h2.5" style="stroke:var(--ticx,#D40032)" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="tl">Maths Repository</span></button>
     <button class="tab" role="tab" id="tab-qc" aria-controls="frame-qc" aria-selected="false" data-tool="qc"><span class="tic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" fill="currentColor" opacity=".35"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" fill="currentColor" opacity=".35"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 17l1.6 1.6 2.6-3" fill="none" style="stroke:var(--ticx,#D40032)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="tl">Quadrant Check</span></button>
@@ -1174,6 +1202,7 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
   </div>
 </div></details>
   <details class="setsec" id="set-tabs" data-set="tabs"><summary><span class="st">Tabs</span><span class="sd" id="tabsNow">Fluency off</span></summary><div class="sb2">
+    <label class="opt"><input type="checkbox" id="qcOn"><span><b>Quadrant Check tab</b><span class="ver">The Quadrant Check: pre-assessment for a sequence, marked by quadrant, with traffic lights in the Maths Repository. Turn it off if your school uses another pre-assessment. Results already saved are kept. Your choice, for this browser.</span></span></label>
     <label class="opt"><input type="checkbox" id="fluOn"><span><b>Number fact fluency tab</b><span class="ver">For classes that still need number fact practice: the VLP number fact fluency slides, print packs and trackers (Foundation to Level 6 facts), unchanged. It uses <b>VLP Number Fact Fluency - resources.zip</b> from VLP Resources › Number fact fluency, the same file as the Primary tools. Your choice, for this browser.</span></span></label>
     <div class="msg" id="tabsMsg" role="status" aria-live="polite"></div>
   </div></details>
@@ -2176,6 +2205,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   function reload(t) { const f = frames[t]; if (!f) return; try { SCROLL[t] = f.contentWindow.scrollY; } catch (e) {} stale[t] = false; f.srcdoc = f.srcdoc; }
   function show(t) {
     if (window.VLPRES && !VLPRES.ok()) { VLPRES.onReady(() => show(t)); return; }   // v20: the school's folder first
+    if (t !== 'repo' && $('tab-' + t) && $('tab-' + t).hidden) t = 'repo';   // 20.22: that tab is turned off (Settings › Tabs)
     if (t === 'flu' && window.VLPRES && !VLPRES.fluOn()) t = 'repo';   // the tab is turned off
     if (t === 'flu' && window.VLPRES && !VLPRES.fluOk() && !show.fl) { show.fl = 1; $('loading').hidden = false; $('loading').textContent = 'Opening Number fact fluency…'; VLPRES.fluLoad().then(() => show(t), () => show(t)); return; }
     // v9: the Daily Review reads its slides from further down this file: wait until they have loaded.
@@ -2742,7 +2772,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   const idle = window.requestIdleCallback || (fn => setTimeout(fn, 1500));
   window.addEventListener('load', () => idle(() => { TOOLS.forEach(t => { try { source(t); } catch (_) {} }); }));
   // A newer file than the one last opened in this browser: point to What's new once.
-  if (store.get('vlp.tools.seen', '') !== '20.18'){ store.set('vlp.tools.seen', '20.18'); }
+  if (store.get('vlp.tools.seen', '') !== '20.19'){ store.set('vlp.tools.seen', '20.19'); }
   // v9: open the Repository or Quadrant Check straight away; the Daily Review waits for its slides (show() handles it)
   setTimeout(start, 0);
 })();
