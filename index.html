@@ -280,7 +280,7 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
 </script>
 <style id="brandCss" data-dyn></style>
 </head>
-<body data-vlp-version="20.22">
+<body data-vlp-version="20.24">
 <script>/* VLP Maths Tools 20.12: colours and look for all four tabs (Settings › Branding).
    A brand is { main, accent, hl, hdr, bg, tic, font, size, rad, logo, name }. Anything not set takes the standard:
    Ocean colours and Century Gothic. window.VLPTHEME.css(brand, 'outer' | 'frame' | 'flu') is the style for that page.
@@ -398,7 +398,7 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
    slides), add(files) / removeLevel(lv) / mountSettings() (Settings › VLP files). */
 (function () {
   'use strict';
-  const VERSION = '20.22';
+  const VERSION = '20.24';
   const DATA_NAME = 'VLP Maths data - Secondary.zip', BAND = 'Secondary', ALL = ['7', '8', '9', '10'];
   // a browser adds " (1)" to a second download of the same file
   const RX = /^VLP Maths Retrieval Slides - (Foundation|Level (\d+A?))(?: ?\(\d+\))?\.zip$/i, LX = /^VLP Maths Slides - (Foundation|Level \d+A?|Arithmetic)(?: ?\(\d+\))?\.zip$/i;
@@ -508,6 +508,7 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
     $('vrCard').innerHTML = `<div class="vr-head"><b>VLP Maths Tools</b><span class="tg">${BAND.toUpperCase()}</span>${ADDON() ? `<a class="tg" style="background:transparent;border:1px solid rgba(255,255,255,.6);color:#fff;text-decoration:none" href="https://samuelkerr48-sm.github.io/${BAND === 'Primary' ? 'secondarymaths' : 'primarymaths'}/">${BAND === 'Primary' ? 'Secondary 7–10A' : 'Primary F–6'} →</a>` : ''}<span style="opacity:.8;font-size:.85rem">Version ${esc(VERSION)}</span></div><div class="vr-body">
       <h2 id="vrTitle">Add the VLP Maths Tools files</h2>
       <div id="vrDropWrap">
+      ${deskList().length ? '<p><button type="button" class="vr-btn pri" data-vrdesk="1">Add the VLP files installed with the app</button></p>' : ''}
       <p>Choose your school's <span class="vr-path">VLP Resources</span> folder (Teaching and Learning › Whole School › VLP Resources). The tools find every VLP file in it, and you tick the levels you teach. Everything is kept in this browser, so you only do this once on each computer.</p>
       <div class="vr-drop" id="vrDrop"><div class="vr-row" style="justify-content:center"><label class="vr-btn pri" style="display:inline-flex;align-items:center;gap:8px;position:relative;font-size:1.05rem;padding:12px 22px">Choose your VLP Resources folder<input type="file" id="vrDir" webkitdirectory multiple style="position:absolute;opacity:0;width:1px;height:1px"></label></div>
         <p class="vr-muted" style="margin-top:8px">Your browser asks whether to upload the files. They stay on this computer: nothing is sent anywhere.</p>
@@ -525,6 +526,7 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
       <div class="vr-row"><button type="button" class="vr-btn pri" data-vr="open"${DATA ? '' : ' disabled'}>Open the tools</button></div>
       <p class="vr-muted">Only the data file is needed to start. Add slides for the levels you teach${FLUON() ? ', and the number fact fluency resources for the fourth tab,' : ''} now or later in <b>Settings › VLP files</b>.</p>
       <p class="vr-muted">Used the VLP Maths Tools HTML file before? Your year overviews and Quadrant Check results stay with that file. In it choose <b>Back up</b>, then here <b>Back up › Restore</b>, once.</p></div>`;
+    setTimeout(deskFirst);   // 20.27: the files installed with the app (once)
     const dz = $('vrDrop');
     dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
     dz.addEventListener('dragleave', () => dz.classList.remove('over'));
@@ -553,7 +555,7 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
     let has = false;
     try { has = await load(); } catch (e) { return first(e.message); }
     if (!has && window.VLPFOLDER) { try { if (await VLPFOLDER.connected()) { const r = await VLPFOLDER.scan(false); if (r && r.res && DATA) has = true; } } catch (e) {} }
-    if (has) apply(); else first();
+    if (has) { apply(); deskSync(); } else first();
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-vr]'); if (!b || !$('vrBoot').contains(b)) return; if (b.dataset.vr === 'open' && DATA) apply();
     if (b.dataset.vr === 'folder' && window.VLPFOLDER) { $('vrMsg').className = 'vr-err good'; $('vrMsg').textContent = 'Opening the folder box… Paste your Teaching and Learning folder\'s address (copied from File Explorer\'s address bar) into the address bar at the top of the box, press Enter, then Select folder. Choose Edit files (or Allow) when asked.'; VLPFOLDER.connectFirst().then(r => first(r.err || r.msg, !r.err)); }
@@ -626,7 +628,7 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
         const it = todo[i];
         msg.textContent = 'Adding ' + (i + 1) + ' of ' + todo.length + ': ' + it.f.name + (it.f.size > 2e7 ? ' (a big file: a few seconds)' : '') + '…';
         try {
-          const x = await add([it.f]);
+          const x = await add([it.f.lazy ? await it.f.lazy() : it.f]);
           ['data', 'flu', 'school'].forEach(k => { if (x[k]) r[k] = true; }); r.ret.push(...x.ret); r.lessons.push(...x.lessons); r.bad.push(...x.bad); if (x.err) r.err = (r.err ? r.err + ' ' : '') + x.err;
           if (!x.err && !x.bad.length) seen[baseName(it.f.name).toLowerCase()] = sig(it.f);
         } catch (e) { r.err = (r.err ? r.err + ' ' : '') + (e.message || e); }
@@ -656,6 +658,35 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
     if (id === 'vrDir') { $('vrDropWrap').hidden = true; const h = $('vrFlow'); h.hidden = false; pickFlow(list, h, (m, good) => first(m == null ? '' : m, good)); }
     else { const h = $('vfFlow'); h.hidden = false; pickFlow(list, h, (m, good) => { h.hidden = true; h.innerHTML = ''; drawSettings().then(() => { if (m != null && $('vfMsg')) $('vfMsg').textContent = m; }); }); }
   });
+  // ---- 20.27: VLP Maths Tools for Windows (desktop app): the VLP files installed with the app ----
+  // window.VLPDESK (set by the app) lists them as light items; each is read only when it is added (it.f.lazy).
+  let deskOffered = false;
+  const DESK_K = 'vlp.desk.seen';
+  const deskSeen = () => { try { return JSON.parse(localStorage.getItem(DESK_K) || '{}') || {}; } catch (e) { return {}; } };
+  const deskList = () => { try { return window.VLPDESK ? VLPDESK.list() : []; } catch (e) { return []; } };
+  function deskMark() { const o = {}; scanList(deskList()).forEach(it => { o[baseName(it.f.name).toLowerCase()] = sig(it.f); }); try { localStorage.setItem(DESK_K, JSON.stringify(o)); } catch (e) {} }
+  function deskFirst() {
+    const l = deskList(), h = $('vrFlow'); if (deskOffered || !h || !scanList(l).length) return;
+    $('vrDropWrap').hidden = true; h.hidden = false;
+    pickFlow(l, h, (m, good) => { deskOffered = true; if (m != null) deskMark(); first(m == null ? '' : m, good); });
+  }
+  // a newer installer brought newer files: bring in the data, fluency and the slides for levels already added
+  async function deskSync() {
+    const items = scanList(deskList()); if (!items.length) return;
+    const was = deskSeen(), seen = seenGet(); let n = 0;
+    for (const it of items) {
+      const key = baseName(it.f.name).toLowerCase();
+      if (it.k === 'school' || was[key] === sig(it.f) || !was[key]) continue;
+      if (it.lv && !hasNow(it)) continue;
+      try { const x = await add([await it.f.lazy()]); if (!x.err && !x.bad.length) { seen[key] = sig(it.f); n++; } } catch (e) { console.error(e); }
+    }
+    seenPut(seen); deskMark();
+    if (n) { try { document.querySelectorAll('iframe').forEach(fr => { try { fr.contentWindow.vlpSlidesChanged && fr.contentWindow.vlpSlidesChanged(); } catch (e) {} }); } catch (e) {} }
+  }
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-vrdesk]')) { deskOffered = false; deskFirst(); return; }
+    if (e.target.closest('[data-vfdesk]')) { const h = $('vfFlow'); if (!h) return; h.hidden = false; pickFlow(deskList(), h, (m, good) => { h.hidden = true; h.innerHTML = ''; if (m != null) deskMark(); drawSettings().then(() => { if (m != null && $('vfMsg')) $('vfMsg').textContent = m; }); }); }
+  });
   // ---- Settings › VLP files ----
   function mountSettings() {
     const sec = $('set-slides'); if (!sec) return;
@@ -681,6 +712,7 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
     const now = $('vfNow'); if (now) now.textContent = (DATA ? 'Data ' + (DATA.made || 'added') : 'No data') + ' · ' + Array.from(new Set(ls.concat(rs))).length + ' levels';
     box.innerHTML = `<p>The VLP content the tools use: the data file, and lesson slides and retrieval slides for each level. Choose your school's VLP Resources folder and tick the levels you teach.</p>
       <div class="vf-row"><label class="btn" style="position:relative;display:inline-flex;align-items:center;background:#0B3C6E;border-color:#0B3C6E;color:#fff">Choose your VLP Resources folder…<input type="file" id="vfDir" webkitdirectory multiple style="position:absolute;opacity:0;width:1px;height:1px"></label><label class="btn ghost" style="position:relative;display:inline-flex;align-items:center">Single files…<input type="file" id="vfPick" accept=".zip,.json" multiple style="position:absolute;opacity:0;width:1px;height:1px"></label><span class="ver">Choose the folder again to update: only newer files are added.</span></div>
+      ${deskList().length ? '<div class="vf-row"><button type="button" class="btn" data-vfdesk="1">Add from the VLP files installed with the app</button></div>' : ''}
       <div class="msg" id="vfMsg" role="status" aria-live="polite">${esc(msg)}</div>
       <table class="vf-tbl"><thead><tr><th>Level</th><th>Lesson slides</th><th>Retrieval slides</th><th></th></tr></thead><tbody>
       ${ALL.map(l => { const a = ls.includes(l), b = rs.includes(l); return `<tr><td><b>${lvName(l)}</b></td><td class="${a ? 'vf-ok' : 'vf-no'}">${a ? '✓' : 'Not added'}</td><td class="${b ? 'vf-ok' : 'vf-no'}">${b ? '✓' : 'Not added'}</td><td>${a || b ? `<button type="button" class="btn ghost" data-vfrm="${l}" style="padding:4px 10px" aria-label="Remove ${lvName(l)}'s slides">Remove</button>` : ''}</td></tr>`; }).join('')}
@@ -1150,7 +1182,7 @@ body.haslogo .brand small,body.hasname .brand small{display:none}
 </script>
 
 <header class="bar">
-  <div class="brand"><img id="brandLogo" alt="School logo" hidden><span class="sch" id="brandName" hidden></span><div class="nm">VLP Maths Tools <span class="band11">SECONDARY</span><small>Version 20.23 · 15 December 2026</small></div></div>
+  <div class="brand"><img id="brandLogo" alt="School logo" hidden><span class="sch" id="brandName" hidden></span><div class="nm">VLP Maths Tools <span class="band11">SECONDARY</span><small>Version 20.24 · 17 December 2026</small></div></div>
   <button type="button" class="tsc" id="tscL" aria-hidden="true" tabindex="-1" title="More tools">‹</button><div class="tabs" role="tablist" aria-label="Tools">
     <button class="tab" role="tab" id="tab-repo" aria-controls="frame-repo" aria-selected="false" data-tool="repo"><span class="tic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 8h2.5M6.5 11h2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M15 8h2.5M15 11h2.5" style="stroke:var(--ticx,#D40032)" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="tl">Maths Repository</span></button>
     <button class="tab" role="tab" id="tab-qc" aria-controls="frame-qc" aria-selected="false" data-tool="qc"><span class="tic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" fill="currentColor" opacity=".35"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" fill="currentColor" opacity=".35"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 17l1.6 1.6 2.6-3" fill="none" style="stroke:var(--ticx,#D40032)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="tl">Quadrant Check</span></button>
